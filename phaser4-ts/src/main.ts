@@ -1,0 +1,22 @@
+// src/main.ts
+import Phaser from "phaser";
+import { BootScene } from "./game/scenes/BootScene.ts";
+import { MainScene } from "./game/scenes/MainScene.ts";
+
+const config: Phaser.Types.Core.GameConfig = {
+  type: Phaser.AUTO,
+  width: 1280,
+  height: 720,
+  backgroundColor: "#1e1e1e",
+  parent: "app",
+  scene: [BootScene, MainScene],
+  physics: {
+    default: "arcade",
+    arcade: {
+      gravity: { x: 0, y: 200 },
+      debug: true,
+    },
+  },
+};
+
+new Phaser.Game(config);
