@@ -17,7 +17,8 @@ export class Poop extends Entity {
     this.setCollideWorldBounds(true);
 
     (this.body as Phaser.Physics.Arcade.Body).onWorldBounds = true;
-    this.setVelocity(200, -200);       
+    this.setVelocity(200, -200);
+    this.setAngularVelocity(100);       
     this.setMaxVelocity(350, 350);     
     this.setDrag(0); 
     this.setGravityY(0.1);

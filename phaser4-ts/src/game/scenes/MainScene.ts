@@ -8,6 +8,7 @@ import poopPng from "../../assets/poop.png";
 import backGroundPng from "../../assets/background.jpeg";
 import wallPng from "../../assets/wall.png";
 import groundPng from "../../assets/ground.png";
+import bgMusic from "../../assets/music/background_music.mp3";
 
 export class MainScene extends Phaser.Scene {
   constructor() {
@@ -26,7 +27,8 @@ export class MainScene extends Phaser.Scene {
     this.load.image("poop_texture", poopPng);
     this.load.image("background_texture", backGroundPng); 
     this.load.image("wall_texture", wallPng);
-    this.load.image("ground_texture", groundPng);
+    this.load.image("ground_texture", groundPng); 
+    this.load.audio("background_music", bgMusic);
   }
   
   create() {
@@ -99,7 +101,7 @@ export class MainScene extends Phaser.Scene {
 
     const ground_txt = this.add.image(630, 590, "ground_texture");
     ground_txt.setDepth(20)
-    ground_txt.setDisplaySize(1280, 720);
+    ground_txt.setDisplaySize(1400, 720);
 
     let ground = this.add.rectangle(0, 720, 1280, 100, 0x000000, 1);
     let wall = this.add.rectangle(635, 645, 10, 300, 0x000000, 1);
@@ -118,5 +120,7 @@ export class MainScene extends Phaser.Scene {
 
     this.physics.add.collider(this.black_cat, this.poop);
     this.physics.add.collider(this.white_cat, this.poop);
+
+    this.sound.play("background_music", { loop: true , volume: 0.5 });
   }
 }
