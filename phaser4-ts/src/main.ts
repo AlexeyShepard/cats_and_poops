@@ -7,7 +7,7 @@ const config: Phaser.Types.Core.GameConfig = {
   type: Phaser.AUTO,
   width: 1280,
   height: 720,
-  backgroundColor: "#1e1e1e",
+  backgroundColor: "#666666",
   parent: "app",
   scene: [BootScene, MainScene],
   physics: {
