@@ -22,6 +22,5 @@ export class Poop extends Entity {
     this.setMaxVelocity(350, 350);     
     this.setDrag(0); 
     this.setGravityY(0.1);
-
   }
 }

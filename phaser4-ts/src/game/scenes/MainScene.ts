@@ -8,7 +8,10 @@ import poopPng from "../../assets/poop.png";
 import backGroundPng from "../../assets/background.jpeg";
 import wallPng from "../../assets/wall.png";
 import groundPng from "../../assets/ground.png";
-import bgMusic from "../../assets/music/background_music.mp3";
+import bgMusic from "../../assets/music/background_music.mp3";  
+import poopHit from "../../assets/music/poop_hit.mp3";    
+import poopFallen from "../../assets/music/poop_fallen.mp3";
+
 
 export class MainScene extends Phaser.Scene {
   constructor() {
@@ -29,6 +32,8 @@ export class MainScene extends Phaser.Scene {
     this.load.image("wall_texture", wallPng);
     this.load.image("ground_texture", groundPng); 
     this.load.audio("background_music", bgMusic);
+    this.load.audio("poop_hit", poopHit); 
+    this.load.audio("poop_fallen", poopFallen);
   }
   
   create() {
@@ -110,7 +115,15 @@ export class MainScene extends Phaser.Scene {
     this.physics.add.existing(ground, true);
     this.physics.add.collider(ground, this.black_cat);
     this.physics.add.collider(ground, this.white_cat);
-    this.physics.add.collider(ground, this.poop);
+    this.physics.add.collider(ground, this.poop, () => {
+      this.sound.play("poop_fallen", { volume: 0.4 });
+      this.poop.setTint(0xff0000); 
+      this.time.delayedCall(2000, () => {
+        this.poop.clearTint();
+        this.poop.setAlpha(1);
+      });
+      console.log("poop fallen");
+    });
 
     wall.setOrigin(0, 1);
     this.physics.add.existing(wall, true);
@@ -118,8 +131,22 @@ export class MainScene extends Phaser.Scene {
     this.physics.add.collider(wall, this.white_cat);  
     this.physics.add.collider(wall, this.poop);
 
-    this.physics.add.collider(this.black_cat, this.poop);
-    this.physics.add.collider(this.white_cat, this.poop);
+    this.physics.add.collider(this.black_cat, this.poop, () => {
+      this.sound.play("poop_hit", { volume: 0.4 });
+      console.log("black_cat hit poop");
+    });
+
+    this.physics.add.collider(this.white_cat, this.poop,
+      () => {
+        this.sound.play("poop_hit", { volume: 0.4 });
+        console.log("white_cat hit poop");
+      }
+    );
+
+    // this.physics.add.overlap(this.black_cat, this.poop, () => {
+    //   this.sound.play("poop_hit", { volume: 0.4 });
+    //   console.log("black_cat hit poop");
+    // });
 
     this.sound.play("background_music", { loop: true , volume: 0.5 });
   }
