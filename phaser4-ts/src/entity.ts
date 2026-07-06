@@ -22,8 +22,9 @@ export class Entity extends Phaser.Physics.Arcade.Sprite {
     this.setDisplaySize(display_size, display_size);
     scene.add.existing(this);
     scene.physics.add.existing(this);
-
-    this.body.setSize(collision_size, collision_size, true)
+    
+    const body = this.body as Phaser.Physics.Arcade.Body;
+    body.setSize(collision_size, collision_size, true);
     this.setGravityY(100);
 
     this.setCollideWorldBounds(true);

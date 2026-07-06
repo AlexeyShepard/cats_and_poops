@@ -4,8 +4,8 @@ export type GameSettings = {
 }
 
 const defaultSettings: GameSettings = {
-    soundEffectVolume: 0,
-    backgroundMusicVolume: 0
+    soundEffectVolume: 0.4,
+    backgroundMusicVolume: 0.5
 }
 
 class Settings {

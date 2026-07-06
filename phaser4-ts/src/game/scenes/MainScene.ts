@@ -21,16 +21,16 @@ export class MainScene extends Phaser.Scene {
   whiteCatScore = 0;
   blackCatScore = 0;
 
-  black_cat: Player;
-  white_cat: Player;
+  black_cat!: Player;
+  white_cat!: Player;
   poops: Poop[] = [];
 
-  whiteCatGround: Phaser.GameObjects.Rectangle;
-  blackCatGround: Phaser.GameObjects.Rectangle;
-  wall: Phaser.GameObjects.Rectangle;
+  whiteCatGround!: Phaser.GameObjects.Rectangle;
+  blackCatGround!: Phaser.GameObjects.Rectangle;
+  wall!: Phaser.GameObjects.Rectangle;
 
-  scoreText: Phaser.GameObjects.Text;
-  environment: Phaser.GameObjects.Group;
+  scoreText!: Phaser.GameObjects.Text;
+  environment!: Phaser.GameObjects.Group;
 
   preload() {
     this.load.image("white_cat_texture", whiteCatPng);
@@ -93,7 +93,10 @@ export class MainScene extends Phaser.Scene {
 
   initPlayers() {
 
-    const cursor = this.input.keyboard.createCursorKeys();
+    const keyboard = this.input.keyboard;
+    if (!keyboard) return;
+
+    const cursor = keyboard.createCursorKeys();
 
     type WasdKeys = {
       w: Phaser.Input.Keyboard.Key;
@@ -102,7 +105,7 @@ export class MainScene extends Phaser.Scene {
       d: Phaser.Input.Keyboard.Key;
     };
 
-    const wasd = this.input.keyboard.addKeys({
+    const wasd = keyboard.addKeys({
       w: Phaser.Input.Keyboard.KeyCodes.W,
       a: Phaser.Input.Keyboard.KeyCodes.A,
       s: Phaser.Input.Keyboard.KeyCodes.S,
@@ -110,6 +113,7 @@ export class MainScene extends Phaser.Scene {
     }) as WasdKeys;
 
     this.black_cat = new Player(this, 100, 620, "000000", "black_cat_texture", 950, () => {
+      const blackCatBody = this.black_cat.body as Phaser.Physics.Arcade.Body;
       if (wasd.a.isDown) {
         this.black_cat.setVelocityX(-320);
         this.black_cat.setFlipX(true);
@@ -119,12 +123,13 @@ export class MainScene extends Phaser.Scene {
       } else {
         this.black_cat.setVelocityX(0);
       }
-      if (wasd.w.isDown && this.black_cat.body.blocked.down) {
+      if (wasd.w.isDown && blackCatBody.blocked.down) {
         this.black_cat.setVelocityY(-300);
       }
     });
     
     this.white_cat = new Player(this, 1000, 620, "ffffff", "white_cat_texture", 400, () => {
+      const whiteCatBody = this.white_cat.body as Phaser.Physics.Arcade.Body;
       if (cursor.left.isDown) {
         this.white_cat.setVelocityX(-320);
         this.white_cat.setFlipX(true);
@@ -134,7 +139,7 @@ export class MainScene extends Phaser.Scene {
       } else {
         this.white_cat.setVelocityX(0);
       }
-      if (cursor.up.isDown && this.white_cat.body.blocked.down) {
+      if (cursor.up.isDown && whiteCatBody.blocked.down) {
         this.white_cat.setVelocityY(-300);
       }
     });
@@ -188,7 +193,10 @@ export class MainScene extends Phaser.Scene {
     this.time.addEvent({
       delay: 10000,
       callback: () => {
-        this.poops.push(new Poop(this, 645, 1, "poop_texture"));
+        let createdPoop = new Poop(this, 645, 1, "poop_texture") as Poop;
+        this.poops.push(createdPoop)
+        const xForce = [200, -200][Phaser.Math.Between(0, 1)];
+        createdPoop.setVelocity(xForce, 200);
       },
       loop: true,
     });

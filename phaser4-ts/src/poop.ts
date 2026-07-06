@@ -18,13 +18,14 @@ export class Poop extends Entity {
     this.isAngry = false;
     this.setOrigin(0.5, 0.5);
     this.setDisplaySize(64, 64)
-    this.body.setSize(64, 64);
-    this.body.setCircle(32);
-    this.body.updateFromGameObject(); 
+    const body = this.body as Phaser.Physics.Arcade.Body;
+    body.setSize(64, 64);
+    body.setCircle(32);
+    body.updateFromGameObject(); 
     this.setBounce(10, 10); 
     this.setCollideWorldBounds(true);
 
-    (this.body as Phaser.Physics.Arcade.Body).onWorldBounds = true;
+    body.onWorldBounds = true;
     this.setVelocity(200, -200);
     this.setAngularVelocity(100);       
     this.setMaxVelocity(350, 350);     
