@@ -22,6 +22,11 @@ export class MainScene extends Phaser.Scene {
   white_cat: Player;
   poop: Poop;
 
+  whiteCatScore = 0;
+  blackCatScore = 0;
+
+  scoreText: Phaser.GameObjects.Text;
+
   environment: Phaser.GameObjects.Group;
 
   preload() {
@@ -37,6 +42,99 @@ export class MainScene extends Phaser.Scene {
   }
   
   create() {
+    this.initPlayers();
+    this.initEnvironment();
+    this.drawUI();
+  }
+
+  update() {
+    this.black_cat.controls();
+    this.white_cat.controls();
+  }
+
+  initEnvironment() {
+
+    this.poop = new Poop(this, 645, 1, "poop_texture");
+
+    const background = this.add.image(640, 360, "background_texture");
+    background.setDepth(-10)
+    background.setDisplaySize(1280, 720);
+
+    const wall_txt = this.add.image(635, 470, "wall_texture");
+    wall_txt.setDepth(10)
+    wall_txt.setDisplaySize(600, 500);
+
+    const ground_txt = this.add.image(630, 590, "ground_texture");
+    ground_txt.setDepth(20)
+    ground_txt.setDisplaySize(1400, 720);
+
+    let wall = this.add.rectangle(635, 645, 10, 300, 0x000000, 1);
+
+    let white_cat_ground = this.add.rectangle(1000, 670, 700, 100, 0xffffff, 1);
+    let black_cat_ground = this.add.rectangle(0, 720, 1250, 200, 0x000000, 1);
+    white_cat_ground.setDepth(100);
+    black_cat_ground.setDepth(100);
+
+    this.physics.add.existing(white_cat_ground, true);
+    this.physics.add.existing(black_cat_ground, true);
+    this.physics.add.collider(white_cat_ground, this.white_cat);
+    this.physics.add.collider(black_cat_ground, this.black_cat);
+
+    this.physics.add.collider(white_cat_ground, this.poop, () => {
+      this.poop.isAngry = true;
+      this.sound.play("poop_fallen", { volume: 0.4 });
+      this.poop.setTint(0xff0000); 
+      this.time.delayedCall(2000, () => {
+        this.poop.clearTint();
+        this.poop.setAlpha(1);
+        this.poop.isAngry = false;
+      });
+      console.log("poop fallen");
+    });
+
+    this.physics.add.collider(black_cat_ground, this.poop, () => {
+      this.poop.isAngry = true;
+      this.sound.play("poop_fallen", { volume: 0.4 });
+      this.poop.setTint(0xff0000); 
+      this.time.delayedCall(2000, () => {
+        this.poop.clearTint();
+        this.poop.setAlpha(1);
+        this.poop.isAngry = false;
+      });
+      console.log("poop fallen");
+    });
+
+    wall.setOrigin(0, 1);
+    this.physics.add.existing(wall, true);
+    this.physics.add.collider(wall, this.black_cat);
+    this.physics.add.collider(wall, this.white_cat);  
+    this.physics.add.collider(wall, this.poop);
+
+    this.physics.add.collider(this.black_cat, this.poop, () => {
+      if (this.poop.isAngry){
+        this.addScore("white", 1);
+        this.newRound("black")
+      }
+      this.sound.play("poop_hit", { volume: 0.4 });
+      console.log("black_cat hit poop");
+    });
+
+    this.physics.add.collider(this.white_cat, this.poop,
+      () => {
+        if (this.poop.isAngry){
+          this.addScore("black", 1);
+          this.newRound("white")
+        }
+        this.sound.play("poop_hit", { volume: 0.4 });
+        console.log("white_cat hit poop");
+      }
+    );
+
+    // this.sound.play("background_music", { loop: true , volume: 0.5 });
+  }
+
+  initPlayers() {
+
     const cursor = this.input.keyboard.createCursorKeys();
 
     type WasdKeys = {
@@ -85,69 +183,43 @@ export class MainScene extends Phaser.Scene {
 
     this.white_cat.setFlipX(true);
 
-    this.poop = new Poop(this, 645, 1, "poop_texture");
-
-    this.initEnvironment();
   }
 
-  update() {
-    this.black_cat.controls();
-    this.white_cat.controls();
+  drawUI() {
+    this.scoreText = this.add.text(520, 50, "0:0", { fontSize: "128px", color: "#ffffff" });
+    this.scoreText.setDepth(1000).setScrollFactor(0);
   }
 
-  initEnvironment() {
-    const background = this.add.image(640, 360, "background_texture");
-    background.setDepth(-10)
-    background.setDisplaySize(1280, 720);
+  updateUI() {
+    this.scoreText.setText(`${this.blackCatScore}:${this.whiteCatScore}`);
+  }
 
-    const wall_txt = this.add.image(635, 470, "wall_texture");
-    wall_txt.setDepth(10)
-    wall_txt.setDisplaySize(600, 500);
+  addScore(cat: "black" | "white", score: number) {
+    if (cat === "black") {
+        this.blackCatScore += score;
+    } else if (cat === "white") {
+        this.whiteCatScore += score;
+    }
+    this.updateUI();
+  }
 
-    const ground_txt = this.add.image(630, 590, "ground_texture");
-    ground_txt.setDepth(20)
-    ground_txt.setDisplaySize(1400, 720);
+  newRound(looseRound: "white" | "black" | "none") {
 
-    let ground = this.add.rectangle(0, 720, 1280, 100, 0x000000, 1);
-    let wall = this.add.rectangle(635, 645, 10, 300, 0x000000, 1);
+    let xForce = 0;
+    if (looseRound === "white") {
+      xForce = -200;
+    } else if (looseRound === "black") {
+      xForce = 200;
+    }
 
-    ground.setOrigin(0, 1);
-    this.physics.add.existing(ground, true);
-    this.physics.add.collider(ground, this.black_cat);
-    this.physics.add.collider(ground, this.white_cat);
-    this.physics.add.collider(ground, this.poop, () => {
-      this.sound.play("poop_fallen", { volume: 0.4 });
-      this.poop.setTint(0xff0000); 
-      this.time.delayedCall(2000, () => {
-        this.poop.clearTint();
-        this.poop.setAlpha(1);
-      });
-      console.log("poop fallen");
-    });
-
-    wall.setOrigin(0, 1);
-    this.physics.add.existing(wall, true);
-    this.physics.add.collider(wall, this.black_cat);
-    this.physics.add.collider(wall, this.white_cat);  
-    this.physics.add.collider(wall, this.poop);
-
-    this.physics.add.collider(this.black_cat, this.poop, () => {
-      this.sound.play("poop_hit", { volume: 0.4 });
-      console.log("black_cat hit poop");
-    });
-
-    this.physics.add.collider(this.white_cat, this.poop,
-      () => {
-        this.sound.play("poop_hit", { volume: 0.4 });
-        console.log("white_cat hit poop");
-      }
-    );
-
-    // this.physics.add.overlap(this.black_cat, this.poop, () => {
-    //   this.sound.play("poop_hit", { volume: 0.4 });
-    //   console.log("black_cat hit poop");
-    // });
-
-    this.sound.play("background_music", { loop: true , volume: 0.5 });
+    this.poop.setPosition(645, 1);
+    this.poop.isAngry = false;
+    this.poop.setAlpha(1);
+    this.poop.setTint(0xffffff);
+    this.poop.setVelocity(xForce, 200);
+    this.poop.setGravity(0, 0);
+    this.poop.setGravityY(0);
+    this.poop.setGravityX(0);
+    this.poop.setGravity(0, 0);
   }
 }
