@@ -18,15 +18,17 @@ export class MainScene extends Phaser.Scene {
     super("MainScene");
   }
 
+  whiteCatScore = 0;
+  blackCatScore = 0;
+
+  soundEffectVolume = 0; // 0.4;
+  backgroundMusicVolume = 0; // 0.5;
+
   black_cat: Player;
   white_cat: Player;
   poop: Poop;
 
-  whiteCatScore = 0;
-  blackCatScore = 0;
-
   scoreText: Phaser.GameObjects.Text;
-
   environment: Phaser.GameObjects.Group;
 
   preload() {
@@ -70,8 +72,8 @@ export class MainScene extends Phaser.Scene {
 
     let wall = this.add.rectangle(635, 645, 10, 300, 0x000000, 1);
 
-    let white_cat_ground = this.add.rectangle(1000, 670, 700, 100, 0xffffff, 1);
-    let black_cat_ground = this.add.rectangle(0, 720, 1250, 200, 0x000000, 1);
+    let white_cat_ground = this.add.rectangle(1000, 670, 700, 100, 0xffffff, 0);
+    let black_cat_ground = this.add.rectangle(0, 720, 1250, 200, 0x000000, 0);
     white_cat_ground.setDepth(100);
     black_cat_ground.setDepth(100);
 
@@ -82,7 +84,7 @@ export class MainScene extends Phaser.Scene {
 
     this.physics.add.collider(white_cat_ground, this.poop, () => {
       this.poop.isAngry = true;
-      this.sound.play("poop_fallen", { volume: 0.4 });
+      this.sound.play("poop_fallen", { volume: this.soundEffectVolume });
       this.poop.setTint(0xff0000); 
       this.time.delayedCall(2000, () => {
         this.poop.clearTint();
@@ -94,7 +96,7 @@ export class MainScene extends Phaser.Scene {
 
     this.physics.add.collider(black_cat_ground, this.poop, () => {
       this.poop.isAngry = true;
-      this.sound.play("poop_fallen", { volume: 0.4 });
+      this.sound.play("poop_fallen", { volume: this.soundEffectVolume });
       this.poop.setTint(0xff0000); 
       this.time.delayedCall(2000, () => {
         this.poop.clearTint();
@@ -115,7 +117,7 @@ export class MainScene extends Phaser.Scene {
         this.addScore("white", 1);
         this.newRound("black")
       }
-      this.sound.play("poop_hit", { volume: 0.4 });
+      this.sound.play("poop_hit", { volume: this.soundEffectVolume });
       console.log("black_cat hit poop");
     });
 
@@ -125,12 +127,12 @@ export class MainScene extends Phaser.Scene {
           this.addScore("black", 1);
           this.newRound("white")
         }
-        this.sound.play("poop_hit", { volume: 0.4 });
+        this.sound.play("poop_hit", { volume: this.soundEffectVolume });
         console.log("white_cat hit poop");
       }
     );
 
-    // this.sound.play("background_music", { loop: true , volume: 0.5 });
+     this.sound.play("background_music", { loop: true , volume: this.backgroundMusicVolume });
   }
 
   initPlayers() {
