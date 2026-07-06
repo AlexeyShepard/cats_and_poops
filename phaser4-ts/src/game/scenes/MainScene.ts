@@ -11,7 +11,7 @@ import groundPng from "../../assets/ground.png";
 import bgMusic from "../../assets/music/background_music.mp3";  
 import poopHit from "../../assets/music/poop_hit.mp3";    
 import poopFallen from "../../assets/music/poop_fallen.mp3";
-
+import { gameSettings } from "../../settings";
 
 export class MainScene extends Phaser.Scene {
   constructor() {
@@ -21,12 +21,13 @@ export class MainScene extends Phaser.Scene {
   whiteCatScore = 0;
   blackCatScore = 0;
 
-  soundEffectVolume = 0; // 0.4;
-  backgroundMusicVolume = 0; // 0.5;
-
   black_cat: Player;
   white_cat: Player;
-  poop: Poop;
+  poops: Poop[] = [];
+
+  whiteCatGround: Phaser.GameObjects.Rectangle;
+  blackCatGround: Phaser.GameObjects.Rectangle;
+  wall: Phaser.GameObjects.Rectangle;
 
   scoreText: Phaser.GameObjects.Text;
   environment: Phaser.GameObjects.Group;
@@ -47,6 +48,7 @@ export class MainScene extends Phaser.Scene {
     this.initPlayers();
     this.initEnvironment();
     this.drawUI();
+    this.startPoopSpawner();
   }
 
   update() {
@@ -55,9 +57,6 @@ export class MainScene extends Phaser.Scene {
   }
 
   initEnvironment() {
-
-    this.poop = new Poop(this, 645, 1, "poop_texture");
-
     const background = this.add.image(640, 360, "background_texture");
     background.setDepth(-10)
     background.setDisplaySize(1280, 720);
@@ -70,69 +69,26 @@ export class MainScene extends Phaser.Scene {
     ground_txt.setDepth(20)
     ground_txt.setDisplaySize(1400, 720);
 
-    let wall = this.add.rectangle(635, 645, 10, 300, 0x000000, 1);
+    this.wall = this.add.rectangle(635, 645, 10, 300, 0x000000, 1);
 
-    let white_cat_ground = this.add.rectangle(1000, 670, 700, 100, 0xffffff, 0);
-    let black_cat_ground = this.add.rectangle(0, 720, 1250, 200, 0x000000, 0);
-    white_cat_ground.setDepth(100);
-    black_cat_ground.setDepth(100);
+    this.whiteCatGround = this.add.rectangle(1000, 670, 700, 100, 0xffffff, 0);
+    this.blackCatGround = this.add.rectangle(0, 720, 1250, 200, 0x000000, 0);
+    this.whiteCatGround.setDepth(100);
+    this.blackCatGround.setDepth(100);
 
-    this.physics.add.existing(white_cat_ground, true);
-    this.physics.add.existing(black_cat_ground, true);
-    this.physics.add.collider(white_cat_ground, this.white_cat);
-    this.physics.add.collider(black_cat_ground, this.black_cat);
+    this.poops.push(new Poop(this, 645, 1, "poop_texture"));
 
-    this.physics.add.collider(white_cat_ground, this.poop, () => {
-      this.poop.isAngry = true;
-      this.sound.play("poop_fallen", { volume: this.soundEffectVolume });
-      this.poop.setTint(0xff0000); 
-      this.time.delayedCall(2000, () => {
-        this.poop.clearTint();
-        this.poop.setAlpha(1);
-        this.poop.isAngry = false;
-      });
-      console.log("poop fallen");
-    });
+    this.physics.add.existing(this.whiteCatGround, true);
+    this.physics.add.existing(this.blackCatGround, true);
+    this.physics.add.collider(this.whiteCatGround, this.white_cat);
+    this.physics.add.collider(this.blackCatGround, this.black_cat);
 
-    this.physics.add.collider(black_cat_ground, this.poop, () => {
-      this.poop.isAngry = true;
-      this.sound.play("poop_fallen", { volume: this.soundEffectVolume });
-      this.poop.setTint(0xff0000); 
-      this.time.delayedCall(2000, () => {
-        this.poop.clearTint();
-        this.poop.setAlpha(1);
-        this.poop.isAngry = false;
-      });
-      console.log("poop fallen");
-    });
+    this.wall.setOrigin(0, 1);
+    this.physics.add.existing(this.wall, true);
+    this.physics.add.collider(this.wall, this.black_cat);
+    this.physics.add.collider(this.wall, this.white_cat); 
 
-    wall.setOrigin(0, 1);
-    this.physics.add.existing(wall, true);
-    this.physics.add.collider(wall, this.black_cat);
-    this.physics.add.collider(wall, this.white_cat);  
-    this.physics.add.collider(wall, this.poop);
-
-    this.physics.add.collider(this.black_cat, this.poop, () => {
-      if (this.poop.isAngry){
-        this.addScore("white", 1);
-        this.newRound("black")
-      }
-      this.sound.play("poop_hit", { volume: this.soundEffectVolume });
-      console.log("black_cat hit poop");
-    });
-
-    this.physics.add.collider(this.white_cat, this.poop,
-      () => {
-        if (this.poop.isAngry){
-          this.addScore("black", 1);
-          this.newRound("white")
-        }
-        this.sound.play("poop_hit", { volume: this.soundEffectVolume });
-        console.log("white_cat hit poop");
-      }
-    );
-
-     this.sound.play("background_music", { loop: true , volume: this.backgroundMusicVolume });
+    this.sound.play("background_music", { loop: true , volume: gameSettings.get("backgroundMusicVolume") });
   }
 
   initPlayers() {
@@ -214,14 +170,27 @@ export class MainScene extends Phaser.Scene {
       xForce = 200;
     }
 
-    this.poop.setPosition(645, 1);
-    this.poop.isAngry = false;
-    this.poop.setAlpha(1);
-    this.poop.setTint(0xffffff);
-    this.poop.setVelocity(xForce, 200);
-    this.poop.setGravity(0, 0);
-    this.poop.setGravityY(0);
-    this.poop.setGravityX(0);
-    this.poop.setGravity(0, 0);
+    this.poops.forEach(poop => poop.destroy());
+    this.poops = [];
+    this.poops.push(new Poop(this, 645, 1, "poop_texture"));
+    this.poops[0].setPosition(645, 1);
+    this.poops[0].isAngry = false;
+    this.poops[0].setAlpha(1);
+    this.poops[0].setTint(0xffffff);
+    this.poops[0].setVelocity(xForce, 200);
+    this.poops[0].setGravity(0, 0);
+    this.poops[0].setGravityY(0);
+    this.poops[0].setGravityX(0);
+    this.poops[0].setGravity(0, 0);
+  }
+
+  startPoopSpawner() {
+    this.time.addEvent({
+      delay: 10000,
+      callback: () => {
+        this.poops.push(new Poop(this, 645, 1, "poop_texture"));
+      },
+      loop: true,
+    });
   }
 }
