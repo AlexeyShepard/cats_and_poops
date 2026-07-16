@@ -1,0 +1,48 @@
+{
+  "name": "cats-and-poop",
+  "private": true,
+  "version": "1.0.0",
+  "main": "electron/main.cjs",
+  "license": "PolyForm-Noncommercial-1.0.0",
+  "scripts": {
+    "dev": "vite",
+    "build": "tsc && vite build",
+    "preview": "vite preview",
+    "electron:dev": "concurrently -k \"vite\" \"wait-on http://localhost:5173 && electron .\"",
+    "electron:build:mac": "yarn build && electron-builder --mac",
+    "electron:build:win": "yarn build && electron-builder --win --x64"
+  },
+  "build": {
+    "appId": "com.yourname.phaser4ts",
+    "productName": "Cats & Poop",
+    "directories": {
+      "output": "release"
+    },
+    "icon": "build/icon.png",
+    "files": [
+      "dist/**/*",
+      "electron/**/*",
+      "package.json"
+    ],
+    "mac": {
+      "icon": "build/icon.png",
+      "target": ["dmg"],
+      "category": "public.app-category.games"
+    },
+    "win": {
+      "target": ["nsis"],
+      "icon": "build/icon.ico"
+    }
+  },
+  "devDependencies": {
+    "concurrently": "^10.0.3",
+    "electron": "^43.0.0",
+    "electron-builder": "^26.15.3",
+    "typescript": "~6.0.2",
+    "vite": "^8.1.1",
+    "wait-on": "^9.0.10"
+  },
+  "dependencies": {
+    "phaser": "^4.2.0"
+  }
+}
