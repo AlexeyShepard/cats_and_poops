@@ -17,6 +17,11 @@ const config: Phaser.Types.Core.GameConfig = {
       debug: false,
     },
   },
+  scale: {
+    mode: Phaser.Scale.FIT,
+    autoCenter: Phaser.Scale.CENTER_BOTH,
+    expandParent: true, // растянет #app на весь экран
+  },
 };
 
 new Phaser.Game(config);
